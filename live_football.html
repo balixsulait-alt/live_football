@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIVE FOOTBALL</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0e1420;
+    --card: #121926;
+    --border: #1e2d3d;
+    --live: #ff2d2d;
+    --green: #00e676;
+    --gold: #ffd600;
+    --blue: #2979ff;
+    --text: #e8edf2;
+    --muted: #6a7c8e;
+    --accent: #00b4d8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TICKER */
+  .ticker-wrap {
+    background: var(--live);
+    overflow: hidden;
+    height: 32px;
+    display: flex;
+    align-items: center;
+  }
+  .ticker-label {
+    background: #a00000;
+    padding: 0 16px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .ticker-track {
+    display: flex;
+    gap: 60px;
+    animation: ticker 35s linear infinite;
+    white-space: nowrap;
+    padding-left: 40px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo span { color: var(--live); }
+  .live-badge {
+    background: var(--live);
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    animation: pulse-badge 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse-badge {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .last-update {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+  .refresh-btn {
+    background: var(--border);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .refresh-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .refresh-btn svg { transition: transform 0.4s; }
+  .refresh-btn.spinning svg { animation: spin 0.8s linear 1; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 12px 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  main { padding: 20px 24px; max-width: 1100px; margin: 0 auto; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    flex: 1;
+    min-width: 140px;
+  }
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .stat-dot.live { background: var(--live); box-shadow: 0 0 6px var(--live); animation: pulse-badge 1.2s ease-in-out infinite; }
+  .stat-dot.finished { background: var(--muted); }
+  .stat-dot.upcoming { background: var(--gold); }
+  .stat-num {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.5px; }
+
+  /* LEAGUE SECTION */
+  .league-section { margin-bottom: 28px; }
+  .league-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 0 4px;
+  }
+  .league-flag { font-size: 18px; }
+  .league-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .league-divider { flex: 1; height: 1px; background: var(--border); }
+
+  /* MATCH CARD */
+  .match-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .match-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    background: transparent;
+    transition: background 0.2s;
+  }
+  .match-card.live-card::before { background: var(--live); }
+  .match-card.finished-card::before { background: var(--border); }
+  .match-card.upcoming-card::before { background: var(--gold); }
+  .match-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+  .match-status {
+    width: 54px;
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .status-live {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    color: var(--live);
+    line-height: 1.1;
+  }
+  .status-min {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+  .status-ft {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .status-time {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+
+  .match-teams { flex: 1; min-width: 0; }
+  .team-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+  }
+  .team-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+  }
+  .team-name.winner { color: var(--text); font-weight: 700; }
+  .team-name.loser { color: var(--muted); }
+  .score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    min-width: 22px;
+    text-align: center;
+    line-height: 1;
+  }
+  .score.winner { color: var(--text); }
+  .score.loser { color: var(--muted); }
+  .score.live-score { color: var(--live); animation: score-pulse 2s ease-in-out infinite; }
+  @keyframes score-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  .score-dash {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--muted);
+    padding: 0 2px;
+    align-self: center;
+  }
+  .scores-col { display: flex; flex-direction: column; align-items: center; padding: 0 8px; }
+
+  .match-extra {
+    width: 80px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .match-extra .events {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Barlow', sans-serif;
+    line-height: 1.6;
+  }
+  .goal-event { color: var(--green); }
+  .card-yellow { color: var(--gold); }
+  .card-red { color: var(--live); }
+
+  /* LOADING */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    gap: 18px;
+  }
+  .loading-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 6px;
+    animation: flicker 1s ease-in-out infinite;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .loading-text { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: var(--muted); letter-spacing: 2px; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 60px 0; color: var(--muted); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; letter-spacing: 1px; }
+
+  /* AUTO-REFRESH INDICATOR */
+  .auto-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    z-index: 200;
+  }
+  .auto-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: none;
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 14px 12px; }
+    header { padding: 12px 16px; }
+    .match-extra { display: none; }
+    .logo { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-logo">⚽ <span style="color:var(--live)">LIVE</span>BALL</div>
+  <div class="spinner"></div>
+  <div class="loading-text">FETCHING LIVE SCORES...</div>
+</div>
+
+<div class="ticker-wrap">
+  <div class="ticker-label">⚡ SCORES</div>
+  <div class="ticker-track" id="tickerTrack">
+    <span>Loading scores...</span>
+    <span>Loading scores...</span>
+  </div>
+</div>
+
+<header>
+  <div class="logo">⚽ LIVE<span>BALL</span></div>
+  <div class="header-right">
+    <div class="last-update" id="lastUpdate">—</div>
+    <div class="live-badge" id="liveBadge">● LIVE</div>
+    <button class="refresh-btn" id="refreshBtn" onclick="fetchScores(true)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+      REFRESH
+    </button>
+  </div>
+</header>
+
+<div class="tabs" id="leagueTabs">
+  <div class="tab active" data-filter="all" onclick="setFilter('all', this)">ALL MATCHES</div>
+  <div class="tab" data-filter="live" onclick="setFilter('live', this)">🔴 LIVE</div>
+  <div class="tab" data-filter="finished" onclick="setFilter('finished', this)">FT</div>
+  <div class="tab" data-filter="upcoming" onclick="setFilter('upcoming', this)">UPCOMING</div>
+</div>
+
+<main id="mainContent">
+  <div class="stats-row" id="statsRow"></div>
+  <div id="matchesContainer"></div>
+</main>
+
+<div class="auto-bar"><div class="auto-bar-fill" id="autoBarFill"></div></div>
+
+<script>
+const API_KEY = 'bc33d56ffcfa3e54b6f2abd3fa72e5a7';
+const BASE    = 'https://v3.football.api-sports.io';
+
+let allMatches = [];
+let currentFilter = 'all';
+let autoInterval = null;
+let barInterval  = null;
+const AUTO_REFRESH_S = 60;
+let barProgress = 0;
+
+// ── LEAGUES ──────────────────────────────────────────────────────
+const LEAGUES = [
+  { id: 39,  name: 'Premier League',    flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', country: 'England' },
+  { id: 140, name: 'La Liga',           flag: '🇪🇸', country: 'Spain'   },
+  { id: 135, name: 'Serie A',           flag: '🇮🇹', country: 'Italy'   },
+  { id: 78,  name: 'Bundesliga',        flag: '🇩🇪', country: 'Germany' },
+  { id: 61,  name: 'Ligue 1',           flag: '🇫🇷', country: 'France'  },
+  { id: 2,   name: 'Champions League',  flag: '🏆', country: 'Europe'  },
+  { id: 3,   name: 'Europa League',     flag: '🌍', country: 'Europe'  },
+  { id: 848, name: 'Conference League', flag: '⭐', country: 'Europe'  },
+];
+
+const TODAY = new Date().toISOString().slice(0, 10);
+
+async function fetchLeague(leagueId) {
+  const url = `${BASE}/fixtures?league=${leagueId}&date=${TODAY}&timezone=Africa/Nairobi`;
+  const res = await fetch(url, {
+    headers: { 'x-apisports-key': API_KEY }
+  });
+  if (!res.ok) return [];
+  const data = await res.json();
+  return (data.response || []).map(f => ({ ...f, _leagueId: leagueId }));
+}
+
+async function fetchScores(manual = false) {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+
+  try {
+    const results = await Promise.all(LEAGUES.map(l => fetchLeague(l.id)));
+    allMatches = results.flat();
+    renderAll();
+    const now = new Date();
+    document.getElementById('lastUpdate').textContent =
+      `Updated ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  } catch (e) {
+    console.error(e);
+    // show placeholder if no data
+    allMatches = [];
+    renderAll();
+  }
+
+  btn.classList.remove('spinning');
+  document.getElementById('loadingOverlay').style.display = 'none';
+
+  if (manual) resetAutoBar();
+}
+
+function setFilter(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+}
+
+function getStatus(f) {
+  const s = f.fixture.status.short;
+  if (['1H','2H','HT','ET','BT','P','SUSP','INT','LIVE'].includes(s)) return 'live';
+  if (['FT','AET','PEN'].includes(s)) return 'finished';
+  return 'upcoming';
+}
+
+function renderAll() {
+  renderStats();
+  renderMatches();
+  renderTicker();
+}
+
+function renderStats() {
+  const live     = allMatches.filter(f => getStatus(f) === 'live').length;
+  const finished = allMatches.filter(f => getStatus(f) === 'finished').length;
+  const upcoming = allMatches.filter(f => getStatus(f) === 'upcoming').length;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-pill">
+      <div class="stat-dot live"></div>
+      <div><div class="stat-num">${live}</div><div class="stat-label">LIVE NOW</div></div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-dot finished"></div>
+      <div><div class="stat-num">${finished}</div><div class="stat-label">FINISHED</div></div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-dot upcoming"></div>
+      <div><div class="stat-num">${upcoming}</div><div class="stat-label">UPCOMING</div></div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-dot" style="background:var(--blue)"></div>
+      <div><div class="stat-num">${allMatches.length}</div><div class="stat-label">TOTAL TODAY</div></div>
+    </div>
+  `;
+}
+
+function renderTicker() {
+  const live = allMatches.filter(f => getStatus(f) === 'live');
+  const items = live.length
+    ? live.map(f => {
+        const h = f.goals.home ?? 0, a = f.goals.away ?? 0;
+        const min = f.fixture.status.elapsed ? `${f.fixture.status.elapsed}'` : '';
+        return `⚽ ${f.teams.home.name} ${h} – ${a} ${f.teams.away.name} ${min}`;
+      })
+    : ['No live matches right now'];
+
+  const doubled = [...items, ...items];
+  document.getElementById('tickerTrack').innerHTML = doubled.map(i => `<span>${i}</span>`).join('');
+}
+
+function renderMatches() {
+  const container = document.getElementById('matchesContainer');
+
+  let filtered = allMatches;
+  if (currentFilter !== 'all') {
+    filtered = allMatches.filter(f => getStatus(f) === currentFilter);
+  }
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">NO MATCHES FOUND</div></div>`;
+    return;
+  }
+
+  // Group by league
+  const byLeague = {};
+  filtered.forEach(f => {
+    const lid = f.league.id;
+    if (!byLeague[lid]) byLeague[lid] = { info: f.league, matches: [] };
+    byLeague[lid].matches.push(f);
+  });
+
+  let html = '';
+  for (const lid in byLeague) {
+    const { info, matches } = byLeague[lid];
+    html += `
+      <div class="league-section">
+        <div class="league-header">
+          <span class="league-flag">${info.flag || '🌍'}</span>
+          <span class="league-name">${info.name} · ${info.country}</span>
+          <div class="league-divider"></div>
+        </div>
+        ${matches.map(renderMatchCard).join('')}
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+
+function renderMatchCard(f) {
+  const status = getStatus(f);
+  const h = f.goals.home, a = f.goals.away;
+  const elapsed = f.fixture.status.elapsed;
+  const short = f.fixture.status.short;
+  const hWin = h !== null && a !== null && h > a;
+  const aWin = h !== null && a !== null && a > h;
+
+  let statusHtml = '';
+  if (status === 'live') {
+    statusHtml = `<div class="status-live">LIVE</div><div class="status-min">${elapsed ? elapsed+"'" : short}</div>`;
+  } else if (status === 'finished') {
+    statusHtml = `<div class="status-ft">FT</div>`;
+  } else {
+    const d = new Date(f.fixture.date);
+    const hh = d.getHours().toString().padStart(2,'0');
+    const mm = d.getMinutes().toString().padStart(2,'0');
+    statusHtml = `<div class="status-time">${hh}:${mm}</div>`;
+  }
+
+  const scoreClass = status === 'live' ? 'live-score' : (hWin ? 'winner' : (aWin ? 'loser' : ''));
+  const aScoreClass = status === 'live' ? 'live-score' : (aWin ? 'winner' : (hWin ? 'loser' : ''));
+
+  const scoreSection = (h !== null && a !== null)
+    ? `<div class="scores-col">
+        <div class="score ${scoreClass}">${h}</div>
+        <div style="color:var(--muted);font-family:'Bebas Neue';font-size:11px;">–</div>
+        <div class="score ${aScoreClass}">${a}</div>
+       </div>`
+    : `<div class="scores-col"><div class="score-dash">vs</div></div>`;
+
+  return `
+    <div class="match-card ${status}-card">
+      <div class="match-status">${statusHtml}</div>
+      <div class="match-teams">
+        <div class="team-row">
+          <span class="team-name ${hWin?'winner':aWin?'loser':''}">${f.teams.home.name}</span>
+        </div>
+        <div class="team-row">
+          <span class="team-name ${aWin?'winner':hWin?'loser':''}">${f.teams.away.name}</span>
+        </div>
+      </div>
+      ${scoreSection}
+    </div>
+  `;
+}
+
+// ── AUTO-REFRESH BAR ──────────────────────────────────────────────
+function resetAutoBar() {
+  barProgress = 0;
+  clearInterval(barInterval);
+  barInterval = setInterval(() => {
+    barProgress += 100 / (AUTO_REFRESH_S * 10);
+    if (barProgress >= 100) { barProgress = 100; }
+    document.getElementById('autoBarFill').style.width = barProgress + '%';
+    if (barProgress >= 100) {
+      clearInterval(barInterval);
+      fetchScores().then(resetAutoBar);
+    }
+  }, 100);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+fetchScores().then(resetAutoBar);
+</script>
+</body>
+</html>
